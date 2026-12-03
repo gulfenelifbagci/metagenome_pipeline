@@ -116,17 +116,20 @@ Reads are never subsampled; long steps are made to finish or to continue instead
 | Environment | Main tools |
 |---|---|
 | `preprocessing` | Trimmomatic 0.41, fastp 1.4.0, minimap2 2.31, samtools 1.24, bedtools 2.31.1, FastQC 0.13.0, MultiQC 1.35 |
-| `biobakery_env` | MetaPhlAn 4.1.1, HUMAnN 3.9 (pip, `--no-deps`), DIAMOND 2.0.15, Bowtie2, glpk |
+| `biobakery_env` | MetaPhlAn 4.1.1, HUMAnN 3.9 (pip, `--no-deps`), DIAMOND 2.0.15, Bowtie2 2.5.4, glpk |
 | `assembly_env` | SPAdes 4.3.0, QUAST 5.3.0 |
-| `binning_env` | Bowtie2, samtools, MetaBAT 2.18, MaxBin 2.2.7, libboost 1.85 |
+| `binning_env` | Bowtie2 2.5.5, samtools, MetaBAT 2.18, MaxBin 2.2.7, libboost 1.85 |
 | `concoct_env` | CONCOCT 1.1.0 |
 | `dastool_env` | DAS Tool 1.1.7 |
-| `checkm2_env` | CheckM2 (database v3), scikit-learn 1.6.1 |
+| `checkm2_env` | CheckM2 1.1.0 (database v3), DIAMOND 2.2.9, Prodigal 2.6.3, scikit-learn 1.6.1 |
 | `gtdbtk_env` | GTDB-Tk 2.8.0 (data R232) |
-| `card_env` | Prodigal, DIAMOND (CARD protein homolog model) |
+| `card_env` | Prodigal 2.6.3, DIAMOND 2.2.9 (CARD protein homolog model) |
 | `amrfinder_env` | AMRFinderPlus 4.2.7, Prodigal 2.6.3 |
 
-Exported environment files will be added to `envs/`.
+- Exact versions of every package: `envs/*.yml`, exported with `conda env export --no-builds`.
+- Rebuild an environment: `conda env create -f envs/binning_env.yml`
+- DIAMOND versions differ on purpose: HUMAnN 3.9 needs 2.0.15 (format of its UniRef90 database);
+  the CARD database was built and is searched with 2.2.9.
 
 ## Databases (`$DB_DIR`, shared by all projects)
 
