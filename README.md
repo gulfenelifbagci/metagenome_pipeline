@@ -103,9 +103,14 @@ Both projects run on `debug` (max 4 h, starts quickly) with 64 cores per job.
 Reads are never subsampled; long steps are made to finish or to continue instead:
 
 - **More cores**: 64 instead of 16 makes DIAMOND / metaSPAdes / minimap2 much faster.
+  Example: DIAMOND for human S36 took ~11 min on 16 cores, ~3.5 min on 56.
 - **Resubmit after TIMEOUT**: `assembly_array` continues with `metaspades.py --restart-from last`;
   `humann_array` uses `--resume`. Resubmit only the affected samples with `--array=...`.
-  (A HUMAnN step that was cut off, usually DIAMOND, restarts from its beginning.)
+- **HUMAnN resume needs a fixed temp folder.** With `--remove-temp-output`, HUMAnN 3.9 writes
+  to a new random-named folder on every run (`<S>_humann_temp_kq499cum`), so `--resume` finds
+  nothing and starts from zero. `humann_array` therefore runs without that option (folder
+  `<S>_humann_temp`) and deletes the folder itself once the sample has finished.
+  A step that was cut off (usually DIAMOND) still restarts from its beginning.
 - Steps with skip markers (mapping BAMs, binner `.done` files, CheckM2, AMRFinderPlus)
   continue where they stopped.
 
@@ -166,6 +171,16 @@ CheckM2 v3 · GTDB R232 · CARD (protein homolog model) · AMRFinderPlus
 
 ## Status
 
-Tested through the repository: `md5_check` (pigeon) and `preprocess_array` (both projects,
-one sample each, identical to the original results). The other scripts are converted from
-versions that produced the existing results but have not yet been run in this form.
+Tested through the repository, compared with the original results:
+
+| Test | Data | Result |
+|---|---|---|
+| `md5_check` | pigeon, 36 files | all OK |
+| `preprocess_array` | pigeon KDH3, human S36 | read counts identical to the original |
+| `-c` override in `submit.sh` | `host_index` with `-c 8` | Slurm allocated 8 cores (last `-c` wins) |
+| `assembly_free_merge` | human, 15 samples | all 7 merged tables byte-identical |
+| `humann_array` resume | human S36, cut at 10 min during DIAMOND, resubmitted | finished steps skipped; pathabundance identical up to rounding (max. relative difference 2e-15) |
+
+Not yet run in this form: `host_index` (index build), `fastqc_array`, `multiqc`,
+`metaphlan_array` and all of `03_assembly_based` (including the metaSPAdes restart).
+They are converted from the versions that produced the existing results.
