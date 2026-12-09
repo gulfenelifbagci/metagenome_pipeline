@@ -39,7 +39,10 @@ of that project (`$BASE/<stage>/logs/`), and passes the config to the job script
 
 - Scripts named `*_array.slurm` run **once per sample**; the array size is counted from the sample sheet.
 - Rerun only some samples: add `--array=4,6`
-- Fewer cores for light steps: add `-c 8` (the last `-c` wins)
+- Fewer cores for light steps: add `-c 8` (the last `-c` wins).
+  FastQC, MultiQC and the host index cannot use more than a few cores
+  (`fastqc_array -c 8`, `multiqc -c 4`, `host_index -c 8`); all heavy steps
+  run with the config default of 64.
 - See the command without submitting: `DRY=1 bash submit.sh ...`
 - `submit.sh` changes to `$BASE` (scratch) before `sbatch`, as TRUBA requires.
 
